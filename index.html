@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ONLY ONE TRAVEL</title>
+  <link rel="stylesheet" href="style.css" />
+  <!-- 引入 Google Fonts 提升品牌質感 -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600&family=Noto+Serif+TC:wght@300;400;600&display=swap"
+    rel="stylesheet">
+</head>
+
+<body>
+
+  <!-- 1. 頂部導航列 -->
+  <header class="site-header" id="mainHeader">
+    <!-- Logo 區域 (獨立固定在上方，不參與搜尋列滑動動畫) -->
+    <div class="logo-area">
+      <a href="#" class="logo-link">
+        <img src="images/logo.png" alt="ONLYONE TRAVEL" class="site-logo" />
+      </a>
+    </div>
+    <!-- 手機版專用漢堡選單按鈕（桌機版會透過 CSS 自動隱藏） -->
+    <button class="mobile-menu-btn" id="mobileMenuBtn" onclick="toggleMobileMenu()" aria-label="切換選單">
+      <span class="bar"></span>
+      <span class="bar"></span>
+      <span class="bar"></span>
+    </button>
+
+    <!-- 導覽列與搜尋列轉場區域 (僅此行執行上下滑動轉場，Logo 不受影響) -->
+    <div class="nav-row-wrapper">
+      <!-- 導覽選單列：展開搜尋時向下滑出淡出 -->
+      <nav class="nav-bar nav-content">
+        <!-- 導覽連結維持不變 -->
+        <ul class="nav-list">
+          <li><a href="#" class="nav-link active">首頁</a></li>
+          <li><a href="#" class="nav-link">精選行程</a></li>
+
+          <li class="has-dropdown">
+            <a href="#" class="nav-link">FAQs</a>
+            <ul class="dropdown-menu">
+              <li><a href="#">常見問題</a></li>
+              <li><a href="#">非洲旅行出發前的流程</a></li>
+            </ul>
+          </li>
+
+          <li class="has-dropdown">
+            <a href="#" class="nav-link">關於我們</a>
+            <ul class="dropdown-menu">
+              <li><a href="#">OnlyOne Travel獵遊的10大堅持</a></li>
+            </ul>
+          </li>
+
+          <li><a href="#" class="nav-link">旅行條款</a></li>
+          <li><a href="#" class="nav-link">聯繫我們</a></li>
+
+          <li class="has-dropdown">
+            <a href="#" class="nav-link">Language</a>
+            <ul class="dropdown-menu">
+              <li><a href="#">English</a></li>
+              <li><a href="#">日本語(japanese)</a></li>
+            </ul>
+          </li>
+
+          <li class="nav-search">
+            <!-- 點擊放大鏡（SVG）：展開搜尋 -->
+            <button class="search-trigger-btn" onclick="toggleSearch()" aria-label="搜尋">
+              <svg viewBox="0 0 512 512" width="15" height="15" fill="currentColor">
+                <path
+                  d="M505 442.7L405.3 343c-4.5-4.5-10.6-7-17-7H372c27.6-35.3 44-79.7 44-128C416 93.1 322.9 0 208 0S0 93.1 0 208s93.1 208 208 208c48.3 0 92.7-16.4 128-44v16.3c0 6.4 2.5 12.5 7 17l99.7 99.7c9.4 9.4 24.6 9.4 33.9 0l28.3-28.3c9.4-9.4 9.4-24.6.1-34zM208 336c-70.7 0-128-57.2-128-128 0-70.7 57.2-128 128-128 70.7 0 128 57.2 128 128 0 70.7-57.2 128-128 128z" />
+              </svg>
+            </button>
+          </li>
+        </ul>
+      </nav>
+
+      <!-- 2. 下滑出現的搜尋列（初始狀態：藏在上方 -100%） -->
+      <div class="search-slide-down">
+        <div class="search-box-wrapper">
+          <input type="text" placeholder="Search..." class="search-input" required>
+          <button class="search-submit-btn" aria-label="送出搜尋">
+            <!-- 搜尋列右側的送出按鈕也可放 SVG 或維持簡潔 -->
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
+              <path
+                d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z" />
+            </svg>
+          </button>
+        </div>
+
+        <!-- 點擊叉叉按鈕：往上收起搜尋列、恢復導覽列顯示 -->
+        <button class="search-close-btn" onclick="toggleSearch()" aria-label="關閉搜尋">✕</button>
+      </div>
+    </div>
+
+    <!-- 手機版下拉選單層（支援二級子選單展開） -->
+    <div class="mobile-nav-drawer" id="mobileDrawer">
+      <ul class="mobile-menu-list">
+        <!-- 1. 首頁 (Active 狀態：微灰底色) -->
+        <li class="mobile-menu-item active">
+          <a href="#" class="menu-link">首頁</a>
+        </li>
+
+        <!-- 2. 精選行程 -->
+        <li class="mobile-menu-item">
+          <a href="#" class="menu-link">精選行程</a>
+        </li>
+
+        <!-- 3. FAQs (含子選單) -->
+        <li class="mobile-menu-item has-children">
+          <div class="menu-row">
+            <a href="#" class="menu-link">FAQs</a>
+            <button type="button" class="submenu-toggle-btn" onclick="toggleSubmenu(this)" aria-label="展開子選單">
+              <span class="submenu-arrow"></span>
+            </button>
+          </div>
+          <ul class="mobile-submenu">
+            <li><a href="#">- 常見問題</a></li>
+            <li><a href="#">- 非洲旅行出發前的流程</a></li>
+          </ul>
+        </li>
+
+        <!-- 4. 關於我們 (含子選單) -->
+        <li class="mobile-menu-item has-children">
+          <div class="menu-row">
+            <a href="#" class="menu-link">關於我們</a>
+            <button type="button" class="submenu-toggle-btn" onclick="toggleSubmenu(this)" aria-label="展開子選單">
+              <span class="submenu-arrow"></span>
+            </button>
+          </div>
+          <ul class="mobile-submenu">
+            <li><a href="#">- OnlyOne Travel獵遊的10大堅持</a></li>
+          </ul>
+        </li>
+
+        <!-- 5. 旅行條款 -->
+        <li class="mobile-menu-item">
+          <a href="#" class="menu-link">旅行條款</a>
+        </li>
+
+        <!-- 6. 聯繫我們 -->
+        <li class="mobile-menu-item">
+          <a href="#" class="menu-link">聯繫我們</a>
+        </li>
+
+        <!-- 7. Language (含子選單) -->
+        <li class="mobile-menu-item has-children">
+          <div class="menu-row">
+            <a href="#" class="menu-link">Language</a>
+            <button type="button" class="submenu-toggle-btn" onclick="toggleSubmenu(this)" aria-label="展開子選單">
+              <span class="submenu-arrow"></span>
+            </button>
+          </div>
+          <ul class="mobile-submenu">
+            <li><a href="#">- English</a></li>
+            <li><a href="#">- 日本語(Japanese)</a></li>
+          </ul>
+        </li>
+      </ul>
+    </div>
+  </header>
+
+  <!-- 全版自動播放背景影片展示區 -->
+  <section class="hero-video-container video-background" id="hero-section">
+    <iframe id="hero-iframe"
+      src="https://www.youtube.com/embed/ByAmGw--V74?autoplay=1&mute=1&controls=0&showinfo=0&rel=0&playsinline=1&modestbranding=1&enablejsapi=1"
+      title="Background Video" frameborder="0"
+      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+      allowfullscreen>
+    </iframe>
+
+    <button type="button" class="video-control-btn" id="video-toggle" aria-label="播放完整影片">
+      <svg viewBox="0 0 24 24" width="26" height="26" fill="#ffffff" style="margin-left: 3px;">
+        <polygon points="6 4 20 12 6 20"></polygon> <!--三角形-->
+      </svg>
+    </button>
+  </section>
+
+  <section class="content-section">
+    <!-- 左側星軌 -->
+    <div class="sparkles-container sparkles-left" aria-hidden="true">
+      <span class="star-item lg"></span>
+      <span class="star-item sm"></span>
+      <span class="star-item md"></span>
+      <span class="star-item dot"></span>
+      <span class="star-item lg"></span>
+      <span class="star-item md"></span>
+      <span class="star-item sm"></span>
+      <span class="star-item lg"></span>
+      <span class="star-item dot"></span>
+      <span class="star-item md"></span>
+      <span class="star-item lg"></span>
+      <span class="star-item sm"></span>
+      <span class="star-item md"></span>
+      <span class="star-item lg"></span>
+      <span class="star-item dot"></span>
+      <span class="star-item sm"></span>
+      <span class="star-item md"></span>
+      <span class="star-item lg"></span>
+      <span class="star-item sm"></span>
+      <span class="star-item md"></span>
+    </div>
+
+    <!-- 右側密集星軌 (20 顆) -->
+    <div class="sparkles-container sparkles-right" aria-hidden="true">
+      <span class="star-item md"></span>
+      <span class="star-item lg"></span>
+      <span class="star-item dot"></span>
+      <span class="star-item sm"></span>
+      <span class="star-item lg"></span>
+      <span class="star-item md"></span>
+      <span class="star-item lg"></span>
+      <span class="star-item sm"></span>
+      <span class="star-item dot"></span>
+      <span class="star-item lg"></span>
+      <span class="star-item md"></span>
+      <span class="star-item sm"></span>
+      <span class="star-item lg"></span>
+      <span class="star-item dot"></span>
+      <span class="star-item md"></span>
+      <span class="star-item lg"></span>
+      <span class="star-item sm"></span>
+      <span class="star-item md"></span>
+      <span class="star-item lg"></span>
+      <span class="star-item sm"></span>
+    </div>
+
+    <div class="content-inner">
+      <h1>想和您一起分享的非洲</h1>
+      <p>當初只是單純感覺非洲可能僅是一片未開發的原始祕境，沒抱太大期待就矇矇懂懂踏入了非洲大陸。 <br>沒想到當我踏入非洲的瞬間，立即打破了我對這片土地的既定印象。</p>
+
+      <p>在我內心無數次感嘆「原來非洲是如此壯麗寬廣、平靜祥和、多姿多彩的地方」</p>
+      <p>已忘了此時此刻究竟是在地球，還是身在夢境，我用激動好奇的目光眺望著眼前的這片好不夢幻的景象。
+        當我稍微沉澱五感時，此刻的氣味、光、風和大地的聲音繚繞於我的心中，激發了前所未有的心靈震撼和雀躍心情。</p>
+
+      <p>對於這片景象早已超越透過任何文字傳達的程度，但我還是勉強它稱為：</p>
+      <p>「此生至高的奢華體驗」</p>
+      <p>在這世界上存在很多奢侈豪華的東西。但我認為唯有在這裡，這種奢華的空氣感是無價的。</p>
+      <p>OnlyOne將會帶給您與您的家人、摯友、孩子們都想知道的「唯一的非洲」。</p>
+      <p>我們致力將這前所未有的奢華空氣感帶給親愛的各位。以認真負責的專業態度，並依您的需求及喜好來打造專屬您的非洲之旅。</p>
+      <!-- 更多介紹文字... -->
+    </div>
+    <img src="images/topDeco01.png" id="topDeco01">
+  </section>
+
+
+
+  <div class="box">
+    <div class="travelbox">
+      <h1>最新旅遊</h1>
+      <br>
+      <br>
+      <p>來自OnlyOne Travel 的最新旺季旅遊資訊。</p>
+      <p>目前正踴躍接受報名中！</p>
+      <br>
+      <br>
+      <br>
+      <hr>
+      <br>
+      <hr>
+    </div>
+
+    <!-- ============================================================
+         【今日新增】行程卡片區（共 9 張，放在 .box 的網格裡）
+         每張卡片結構：圖片連結（含滑過遮罩）+ 白底文字區（國家 / 行程名 / 天數）
+         所有連結目前先用 # 代替，之後再換成真實網址
+         【今日修改】卡片標籤由 <article> 改成 <div>（外觀完全相同，只是標籤比較單純）
+         ============================================================ -->
+    <div class="tour-card">
+      <a href="#" class="tour-card-image">
+        <img src="images/tours/morocco-12days.jpg" alt="摩洛哥經典旅遊 當地出發12日遊">
+        <span class="tour-card-overlay"></span>
+      </a>
+      <div class="tour-card-text">
+        <p class="tour-country">摩洛哥</p>
+        <p class="tour-title">經典旅遊</p>
+        <p class="tour-days">&lt;當地出發12日遊&gt;</p>
+      </div>
+    </div>
+
+    <div class="tour-card">
+      <a href="#" class="tour-card-image">
+        <img src="images/tours/morocco-10days.jpg" alt="摩洛哥經典旅遊 當地出發10日遊">
+        <span class="tour-card-overlay"></span>
+      </a>
+      <div class="tour-card-text">
+        <p class="tour-country">摩洛哥</p>
+        <p class="tour-title">經典旅遊</p>
+        <p class="tour-days">&lt;當地出發10日遊&gt;</p>
+      </div>
+    </div>
+
+    <div class="tour-card">
+      <a href="#" class="tour-card-image">
+        <img src="images/tours/morocco-7days.jpg" alt="摩洛哥經典旅遊 當地出發7日遊">
+        <span class="tour-card-overlay"></span>
+      </a>
+      <div class="tour-card-text">
+        <p class="tour-country">摩洛哥</p>
+        <p class="tour-title">經典旅遊</p>
+        <p class="tour-days">&lt;當地出發7日遊&gt;</p>
+      </div>
+    </div>
+
+    <div class="tour-card">
+      <a href="#" class="tour-card-image">
+        <img src="images/tours/kenya-black-panther.jpg" alt="肯亞黑豹探索七日">
+        <span class="tour-card-overlay"></span>
+      </a>
+      <div class="tour-card-text">
+        <p class="tour-country">肯亞</p>
+        <p class="tour-title">黑豹探索七日</p>
+        <p class="tour-days">&lt;當地出發七日遊&gt;</p>
+      </div>
+    </div>
+
+    <div class="tour-card">
+      <a href="#" class="tour-card-image">
+        <img src="images/tours/namibia-8days.jpg" alt="納米比亞八日">
+        <span class="tour-card-overlay"></span>
+      </a>
+      <div class="tour-card-text">
+        <p class="tour-country">納米比亞</p>
+        <p class="tour-title">納米比亞八日</p>
+        <p class="tour-days">&lt;當地出發八日遊&gt;</p>
+      </div>
+    </div>
+
+    <div class="tour-card">
+      <a href="#" class="tour-card-image">
+        <img src="images/tours/tanzania-6days.jpg" alt="坦尚尼亞六日">
+        <span class="tour-card-overlay"></span>
+      </a>
+      <div class="tour-card-text">
+        <p class="tour-country">坦尚尼亞</p>
+        <p class="tour-title">坦尚尼亞六日</p>
+        <p class="tour-days">&lt;當地出發六日遊&gt;</p>
+      </div>
+    </div>
+
+    <div class="tour-card">
+      <a href="#" class="tour-card-image">
+        <img src="images/tours/southafrica-capetown-kruger.jpg" alt="南非開普敦和克魯格國家公園">
+        <span class="tour-card-overlay"></span>
+      </a>
+      <div class="tour-card-text">
+        <p class="tour-country">南非</p>
+        <p class="tour-title">開普敦和克魯格國家公園</p>
+        <p class="tour-days">&lt;當地出發七日遊&gt;</p>
+      </div>
+    </div>
+
+    <div class="tour-card">
+      <a href="#" class="tour-card-image">
+        <img src="images/tours/uganda-gorilla.jpg" alt="烏干達尋找大猩猩四日之旅">
+        <span class="tour-card-overlay"></span>
+      </a>
+      <div class="tour-card-text">
+        <p class="tour-country">烏干達</p>
+        <p class="tour-title">尋找大猩猩四日之旅</p>
+        <p class="tour-days">&lt;當地出發四日遊&gt;</p>
+      </div>
+    </div>
+
+    <div class="tour-card">
+      <a href="#" class="tour-card-image">
+        <img src="images/tours/tanzania-kilimanjaro.jpg" alt="坦尚尼亞攀登吉力馬札羅山">
+        <span class="tour-card-overlay"></span>
+      </a>
+      <div class="tour-card-text">
+        <p class="tour-country">坦尚尼亞</p>
+        <p class="tour-title">攀登吉力馬札羅山</p>
+        <p class="tour-days">&lt;當地出發八日遊&gt;</p>
+      </div>
+    </div>
+
+    <!-- 【今日新增】查看所有旅行日程按鈕（橫跨整排網格並置中） -->
+    <div class="tour-more">
+      <a href="#" class="btn-gold">查看所有旅行日程</a>
+    </div>
+    <!-- 【今日新增】行程卡片區結束 -->
+  </div>
+
+  <!-- ============================================================
+       【今日新增】關於我們橫幅圖片
+       ============================================================ -->
+  <section class="about-banner">
+    <a href="#"><img src="images/about-us.jpg" alt="關於我們 ONLYONE TRAVEL"></a>
+  </section>
+
+  <!-- ============================================================
+       【今日新增】頁面底部（米色底）：客製化行程橫幅 + 頁尾 + 版權
+       ============================================================ -->
+  <div class="site-bottom">
+
+    <!-- 客製化行程橫幅（背景圖 + 說明文字 + 按鈕） -->
+    <section class="custom-section">
+      <h4>
+        ONLYONE TRAVEL 不僅可以為各種旅行團提供服務<br>
+        我們還可以根據您的預算和目的地<br>
+        訂製專屬您自己的旅行計劃
+      </h4>
+      <!-- 【今日修改】標題與按鈕之間改用兩個 <br> 空行，與參考網站一致（原本用 margin-bottom） -->
+      <br><br>
+      <!-- 【今日修改】按鈕 class 由 btn-gold btn-gold-lg 改為 btn-custom，外觀與參考網站一致 -->
+      <a href="#" class="btn-custom"><span class="btn-heart" aria-hidden="true">🤍</span>關於客製化行程，請隨時與我們聯繫!</a>
+    </section>
+
+    <!-- 頁尾：Logo / 社群與信箱 / Line 聯絡資訊 -->
+    <!-- 【今日修改】頁尾結構改成與參考網站相同：
+         Logo 直接放在 footer 裡、社群與 Line 各包一層，圖示高度用 8vh（隨視窗高度變化），
+         Email / Line 的冒號改為半形（原本是全形「：」） -->
+    <footer class="site-footer">
+      <img src="images/logo.png" alt="ONLYONE TRAVEL" class="footer-logo">
+
+      <div class="footer-social">
+        <div class="footer-block">
+          <a href="#" aria-label="Facebook"><img src="images/footer/facebook.png" alt="Facebook"
+              class="footer-icon"></a>
+          <a href="#" aria-label="Instagram"><img src="images/footer/instagram.png" alt="Instagram"
+              class="footer-icon"></a>
+          <div class="footer-contact-text">
+            <h4>ONLYONE TRAVEL<br>taiwan@onlyone.travel</h4>
+          </div>
+        </div>
+      </div>
+
+      <div class="footer-line">
+        <div class="footer-block">
+          <a href="#" aria-label="加入 Line"><img src="images/footer/line.png" alt="Line"></a>
+          <div class="footer-contact">
+            <div>ONLYONE TRAVEL</div>
+            <div>Email:<a href="#">taiwan@onlyone.travel</a></div>
+            <div>Line:<a href="#">@onlyonetravel</a></div>
+          </div>
+        </div>
+      </div>
+    </footer>
+  </div>
+  <!-- 頁面底部結束 -->
+
+  <!-- 米色區塊 -->
+  <p class="copyright">Copyright 2017 - 2025 onlyone africa | All Rights Reserved</p>
+
+  <!-- 影片彈出燈箱 -->
+  <div id="video-modal" class="video-modal-overlay">
+    <!-- 左上角三大控制圖示 (✕ ◻ ❚❚) -->
+    <div class="modal-top-controls">
+      <!-- 1. 離開按鈕 (✕) -->
+      <button id="modal-exit-btn" class="modal-bar-icon-btn" aria-label="離開" title="離開 (Esc)">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5"
+          stroke-linecap="round">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+      <!-- 2. 全螢幕按鈕 (◻) -->
+      <button id="modal-fullscreen-btn" class="modal-bar-icon-btn" aria-label="全螢幕" title="全螢幕">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4">
+          <rect x="4" y="4" width="16" height="16" rx="1"></rect>
+        </svg>
+      </button>
+      <!-- 3. 暫停 / 繼續播放按鈕 (❚❚ / ▶) -->
+      <button id="modal-playpause-btn" class="modal-bar-icon-btn" aria-label="暫停 / 繼續播放" title="暫停 / 繼續播放">
+        <!-- 暫停圖示 (❚❚) -->
+        <svg id="modal-icon-pause" viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
+          <rect x="5" y="4" width="4.2" height="16" rx="1"></rect>
+          <rect x="14.8" y="4" width="4.2" height="16" rx="1"></rect>
+        </svg>
+        <!-- 播放圖示 (▶) -->
+        <svg id="modal-icon-play" viewBox="0 0 24 24" width="16" height="16" fill="currentColor"
+          style="display: none; margin-left: 2px;">
+          <polygon points="6 4 20 12 6 20"></polygon>
+        </svg>
+      </button>
+    </div>
+    <div class="modal-container" id="modal-container">
+      <!-- 頂部控制列 (完全比照截圖：左上角 ✕ ◻ ❚❚，品牌名稱，右上角社群分享鍵) -->
+      <div class="modal-top-bar">
+        <div class="modal-top-left-group">
+          <!-- 影片標題區 (Logo + 雙行標題) -->
+          <div class="modal-title-area">
+            <div class="modal-brand-badge">
+              <img src="images/logo.png" alt="ONLYONE TRAVEL" />
+            </div>
+            <div class="modal-title-text">
+              <span class="modal-main-title">Kenya Safari by ONLYONE TRAVEL</span>
+              <span class="modal-sub-title">ONLYONE TRAVEL</span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- 影片播放區 -->
+      <div class="modal-video-wrapper">
+        <iframe id="youtube-iframe" src="" title="Kenya Safari by ONLYONE TRAVEL" frameborder="0"
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen"
+          allowfullscreen>
+        </iframe>
+      </div>
+    </div>
+  </div>
+
+  <!-- 引入 YouTube 官方 IFrame API -->
+  <script src="https://www.youtube.com/iframe_api"></script>
+  <!-- 引入外部 JavaScript 腳本 (抽離後的邏輯代碼) -->
+  <script src="script.js"></script>
+</body>
+
+</html>

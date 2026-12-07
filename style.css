@@ -1,0 +1,1629 @@
+/* 全域變數：定義高端大地金與暗黑調 */
+:root {
+  --nav-gap: 8px;
+  /* 【今日新增】導覽列固定後，與視窗頂端的間距（想更寬或更窄就改這個值） */
+  --logo-h: 107px;
+  /* 【今日新增】Logo 區高度：同時決定 header 往上捲多少後停住 (sticky top) */
+  --bg-primary: #e9e3dd;
+  /* 核心深咖啡黑背景 */
+  --bg-darker: #e7e0db;
+  /* 頁首深色 */
+  --gold-accent: #c6a675;
+  /* 品牌香檳金色 */
+  --gold-hover: #e0caa8;
+  /* 懸停發光金色 */
+  --text-main: #10100f;
+  /* 主要文字米白 */
+  --text-muted: #050505;
+  /* 次要描述文字 */
+}
+
+/* CSS Reset */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  background-color: var(--bg-primary);
+  color: var(--text-main);
+  font-family: 'Noto Serif TC', serif;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ╔══════════════════════════════════════════════════════╗
+   ║ 1. 頁首 Header：Logo、導覽列、下拉選單、搜尋列、手機漢堡選單
+   ╚══════════════════════════════════════════════════════╝ */
+
+/* Header 佈局 (設定純白背景與簡潔底線) */
+.site-header {
+  position: sticky;
+  /* 【今日修改】position 由 relative 改為 sticky。桌機版：top 設為「負的 Logo 高度」，header 捲過 Logo 區後就停住，
+     Logo 隨頁面捲走，只有下方導覽列固定在視窗頂端 */
+  top: calc(var(--nav-gap) - var(--logo-h));
+  /* 【今日修改】再加上 --nav-gap，讓固定後的導覽列與視窗頂端保留一點間距 */
+  background-color: #ffffff;
+  transition: box-shadow 0.3s ease;
+  padding: 0;
+  /* 上下內距設為 0，高度完全交由內部兩個區塊精準撐開 */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  border-bottom: 1px solid #eeeeee;
+  z-index: 100;
+}
+
+/* 【今日新增】頁面往下捲動超過 107px 時，JS 會替 header 加上 .scrolled：補上陰影，讓它和下方內容區隔開 */
+.site-header.scrolled {
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.12);
+}
+
+/* 導覽列與搜尋列轉場外層容器 (關鍵：限定動畫僅在導覽列這行發生，Logo 維持固定不變) */
+.nav-row-wrapper {
+  position: relative;
+  width: 100%;
+  height: 41px;
+  /* 原版高度 */
+  overflow: visible;
+  /* 不裁切超出範圍的內容：轉場動畫與下拉選單會超出 41px 高度，需完整顯示 */
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+/* 1. 原本的導覽列內容包裝：設定滑出動畫 (向下滑動 + 淡出) */
+.nav-content {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1),
+    opacity 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+  /* 【今日修改】transition 時間與曲線改成與搜尋列一致。注意：必須和 .search-slide-down 完全相同，兩者才會同步進出 */
+}
+
+/* Logo 區域 */
+.logo-area {
+  width: 100%;
+  height: var(--logo-h);
+  /* 【今日修改】高度改讀 --logo-h 變數（原本直接寫 107px） */
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin: 0;
+  padding: 10px 0 20px 0;
+  /* 原版留白 */
+  box-sizing: border-box;
+}
+
+.site-logo {
+  height: 77px;
+  /* 桌機鎖定原版 77px，不隨 vw 提前縮小 */
+  width: auto;
+  /* 等比例自動展開，寬度約 450~480px */
+  display: block;
+  object-fit: contain;
+}
+
+.logo-link {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  height: 100%;
+}
+
+/* 導覽列選單 */
+.nav-bar {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100%;
+}
+
+.nav-list {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  list-style: none;
+  height: 40px;
+  /* 40px 行高 */
+  margin: 0 auto;
+  padding: 0;
+}
+
+.nav-list li {
+  padding-right: 45px;
+  /* 原版固定數值 */
+  white-space: nowrap;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  height: 100%;
+}
+
+.nav-list li:last-child {
+  padding-right: 0;
+}
+
+/* 導覽連結預設狀態（移開時為黑色） */
+.nav-link {
+  position: relative;
+  text-decoration: none;
+  color: #333333;
+  font-family: 'Antic Slab', "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", sans-serif;
+  ;
+  font-size: 14px;
+  font-weight: 400;
+  letter-spacing: 0px;
+  height: 39px;
+  line-height: 38px;
+  display: inline-flex;
+  align-items: center;
+  border-top: 3px solid transparent;
+  /* 平常為透明邊框佔位 */
+  transition: border-color 0.2s ease, color 0.2s ease;
+}
+
+/* 2. 滑鼠移上去 或 當前頁面：直接把上邊框變成金色 */
+.nav-link:hover,
+.nav-link.active,
+.nav-list>li.has-dropdown:hover>.nav-link {
+  border-top-color: #ba8833;
+  /* 金色橫槓直接亮起 */
+  color: #ba8833;
+  /* 文字同步變金 */
+}
+
+/* FAQs 作為下拉選單的定位基準 */
+.nav-list>li.has-dropdown {
+  position: relative;
+}
+
+/* 下拉面板 */
+.nav-list .dropdown-menu {
+  display: none;
+  position: absolute;
+
+  top: 100%;
+  left: 0;
+  min-width: 200px;
+  margin: 0;
+  padding: 0;
+  width: max-content;
+  list-style: none;
+  background-color: #ededed;
+
+  border: none;
+  border-top: 3px solid #ba8833;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.12);
+  z-index: 100;
+  box-sizing: border-box;
+}
+
+/* 滑鼠移到 FAQs 時顯示選單 */
+.nav-list>li.has-dropdown:hover>.dropdown-menu {
+  display: block;
+}
+
+/* 下拉選單的每一列
+   避免繼承第一層導覽列的 45px 間距 */
+.nav-list .dropdown-menu>li {
+  display: block;
+  width: auto;
+  /* 【今日修改】寬度由 max-content 改為 auto。讓每一列撐滿下拉面板的寬度（原本 max-content 只會包住自己的文字，
+     導致 hover 灰底只出現在文字範圍） */
+  height: 35.6px;
+  /* 原版 DevTools 實測高度：35.6px */
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+/* 下拉選單的連結 */
+.nav-list .dropdown-menu>li>a {
+  display: flex;
+  align-items: center;
+  /* 垂直置中，確保字體穩穩居中 */
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  /* 繼承 li 的 35.6px 高度 */
+  padding: 0 18px;
+  /* 左右留白 16px */
+  color: #333333;
+  background-color: #ededed;
+  text-decoration: none;
+  font-family: 'Antic Slab', "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", sans-serif;
+  font-size: 13px;
+  /* 原版字級大小 */
+  font-weight: 400;
+  line-height: 1;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+/* 項目之間的淺灰色分隔線 */
+.nav-list .dropdown-menu>li+li>a {
+  border-top: 1px solid #eeeeee;
+}
+
+/* 子選單 Hover
+   不使用原本的金色上邊框效果 */
+.nav-list .dropdown-menu>li>a:hover {
+  background-color: #e2e2e2;
+  color: #111111;
+}
+
+/* ========================================================
+   搜尋列上下滑動轉場特效
+   ======================================================== */
+
+/* 導覽列中的放大鏡按鈕樣式 */
+.search-trigger-btn {
+  background: none;
+  border: none;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #333333;
+  padding: 0;
+  height: 40px;
+  transform: translateY(1px);
+  transition: color 0.2s ease, transform 0.2s ease;
+}
+
+.search-trigger-btn:hover {
+  color: #ba8833;
+  transform: translateY(2px) scale(1.1);
+}
+
+.search-trigger-btn svg {
+  display: block;
+}
+
+/* 2. 下滑出現的搜尋列（初始狀態：藏在導覽列該行上方 -100% 處並設為透明/隱藏） */
+.search-slide-down {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 100%;
+  max-width: 670px;
+  /* 預設保底值，點擊時 JS 會自動填入像 670.047px 的精準寬度 */
+  height: 29px;
+  /* 原版 DevTools 實測高度：670.05 x 29 */
+  background-color: #ffffff;
+  display: flex;
+
+  padding: 0;
+  /* 關鍵：必須為 0！這樣左右兩端才會 100% 切齊首頁與放大鏡 */
+  box-sizing: border-box;
+
+  /* 初始狀態：比照原版面板 translate(-50%, -150%) 藏在正上方 */
+  transform: translate(-50%, -150%);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.6s cubic-bezier(0.4, 0, 0.2, 1),
+    transform 0.6s cubic-bezier(0.4, 0, 0.2, 1),
+    visibility 0.6s;
+  /* 【今日修改】transition 時間與曲線改成與導覽列一致。注意：必須和 .nav-content 完全相同 */
+  z-index: 10;
+}
+
+/* 搜尋框外層包裹容器 (直角無圓角、細灰邊框 #ddd、無陰影、俐落高度) */
+.search-box-wrapper {
+  display: flex;
+  align-items: stretch;
+  flex: 1;
+  height: 29px;
+  /* 原版實測高度 29px */
+  border: 1px solid #dddddd;
+  border-radius: 0;
+  background-color: #ffffff;
+  box-shadow: none;
+  margin-right: 15px;
+  /* 與右側叉叉保持距離 */
+  overflow: hidden;
+}
+
+/* 搜尋文字輸入框 (襯線字型風格、垂直置中、無邊框) */
+.search-input {
+  flex: 1;
+  height: 100%;
+  padding: 0 10px;
+  border: none;
+  outline: none;
+  font-size: 13px;
+  /* 配合 29px 窄高調整字級 */
+  font-family: inherit;
+  color: #333333;
+  background: transparent;
+}
+
+/* 搜尋 placeholder 提示文字 */
+.search-input::placeholder {
+  color: #777777;
+  font-family: inherit;
+}
+
+/* 送出搜尋按鈕 (純黑正方形方塊、白色放大鏡圖示、直角) */
+.search-submit-btn {
+  width: 29px;
+  height: 29px;
+  min-width: 29px;
+  background: #000000;
+  color: #ffffff;
+  border: none;
+  border-radius: 0;
+  padding: 0;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.search-submit-btn svg {
+  width: 13px;
+  height: 13px;
+}
+
+.search-submit-btn:hover {
+  opacity: 1;
+  background-color: #f37769;
+}
+
+/* 關閉按鈕 (深黑細十字 ✕，緊接在搜尋框右側) */
+.search-close-btn {
+  background: none;
+  border: none;
+  cursor: pointer;
+  width: 15px;
+  /* 與上方 .search-trigger-btn 的 SVG (15px) 同寬，位置 100% 重合 */
+  height: 29px;
+  font-size: 16px;
+  font-weight: 400;
+  color: #333333;
+  padding: 0;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: color 0.2s ease;
+}
+
+.search-close-btn:hover {
+  color: #ba8833;
+
+}
+
+/* --- 當 header 加上 .search-active 時的轉場狀態 (僅導覽列這行滑動替換，Logo 保持原位不變) --- */
+/* --- 如果某個元素同時有 site-header 和 search-active，那它裡面的 .nav-content 就做這些樣式。--- */
+.site-header.search-active .nav-content {
+  transform: translateY(100%);
+  /* 導覽列往下滑出畫面 */
+  opacity: 0;
+  pointer-events: none;
+  /* 防止點擊隱藏中的按鈕 */
+}
+
+.site-header.search-active .search-slide-down {
+  transform: translate(-50%, -50%);
+  /* 搜尋列從上方平滑滑入至導覽列位置 */
+  opacity: 1;
+  visibility: visible;
+  overflow: hidden;
+}
+
+.mobile-menu-btn,
+.mobile-nav-drawer {
+  display: none;
+}
+
+/* ========================================================
+   第一階段切換：視窗 <= 800px（導覽列先變漢堡，Logo 靠左變 38px）
+   ======================================================== */
+@media screen and (max-width: 800px) {
+
+  /* 頂部轉為單橫列 */
+  .site-header {
+    position: sticky;
+    /* 【今日修改】position 由 relative 改為 sticky。手機版：導覽列已收進漢堡選單，整個 header（Logo + 漢堡按鈕）固定在頂端 */
+    top: 0;
+    display: flex;
+    flex-direction: row;
+    /* 關鍵：強制轉為橫排單列，否則按鈕永遠在下方！ */
+    flex-wrap: wrap;
+    /* 此區間嚴禁換行，保證按鈕留在第一行右上角 */
+    justify-content: space-between;
+    align-items: flex-start;
+    column-gap: 15px;
+    min-height: 0;
+    height: auto;
+    padding: 20px 30px;
+    /* 嚴格保持原版 20px 30px 留白 */
+    box-sizing: border-box;
+  }
+
+  /* Logo 靠左對齊 */
+  .logo-area {
+    width: auto;
+    max-width: 100%;
+    height: auto;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+  }
+
+  .logo-link {
+    display: flex;
+    max-width: 100%;
+    height: auto;
+  }
+
+  /* 手機版 Logo 尺寸：清楚好讀，不遮擋視線 */
+  .site-logo {
+    width: 554px;
+    max-width: 100%;
+    height: auto;
+    /* 關鍵：必須為 auto，縮小時才不會殘留 77px 的空白高度！ */
+    display: block;
+  }
+
+  /* 隱藏整排桌機導覽列文字 */
+  .nav-row-wrapper {
+    display: none;
+  }
+
+  /* 顯示手機漢堡按鈕 */
+  .mobile-menu-btn {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 4px;
+    width: 21px;
+    height: 21px;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    padding: 0;
+    position: static;
+    margin-left: auto;
+    margin-top: 0;
+    flex-shrink: 0;
+  }
+
+  .mobile-menu-btn .bar {
+    display: block;
+    width: 20px;
+    height: 2px;
+    background-color: #c4c4c4;
+    border-radius: 1px;
+    margin: 0;
+    transition: transform 0.25s ease, opacity 0.25s ease;
+    /* 讓下面 .active 的變形有動畫 */
+  }
+
+  /* 選單展開時（JS 替按鈕加上 .active）：三條線變成 ✕
+     三條線的間距是 6px（線高 2px + gap 4px），所以上下兩條各移動 6px 再旋轉 */
+  .mobile-menu-btn.active .bar:nth-child(1) {
+    transform: translateY(6px) rotate(45deg);
+  }
+
+  .mobile-menu-btn.active .bar:nth-child(2) {
+    opacity: 0;
+  }
+
+  .mobile-menu-btn.active .bar:nth-child(3) {
+    transform: translateY(-6px) rotate(-45deg);
+  }
+
+  .mobile-nav-drawer {
+    display: block;
+    position: static;
+    top: auto;
+    left: auto;
+    width: 100%;
+    background-color: #ffffff;
+    border-top: 1px solid #e8e8e8;
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.08);
+    max-height: 0;
+    overflow-y: hidden;
+    /* 選單內容過長時允許平滑滾動 */
+    transition: max-height 0.4s ease;
+    z-index: 100;
+  }
+
+  .mobile-nav-drawer.open {
+    max-height: min(80vh, calc(100vh - 150px));
+    /* max-height 改為 min(80vh, calc(100vh - 150px))。header 現在固定在頂端，扣掉 Logo 高度，避免選單被切到視窗外 */
+    overflow-y: auto;
+    /* 展開時最大允許視窗高度的 80%，容納所有子選單 */
+  }
+
+  .mobile-menu-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  /* 補上單列邊框 */
+  .mobile-menu-item {
+    border-bottom: 1px solid #eeeeee;
+  }
+
+  /* 補上首頁選中的淡灰底色 */
+  .mobile-menu-item.active {
+    background-color: #f7f7f7;
+  }
+
+  .menu-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .menu-link {
+    display: block;
+    flex: 1;
+    padding: 13px 20px;
+    color: #444444;
+    text-decoration: none;
+    font-size: 14px;
+    font-family: "Microsoft JhengHei", "PingFang TC", sans-serif;
+  }
+
+  /* 右側箭頭按鈕 */
+  .submenu-toggle-btn {
+    background: transparent;
+    border: none;
+    width: 48px;
+    height: 44px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    cursor: pointer;
+    padding: 0;
+  }
+
+  /* CSS 繪製原版向下細線箭頭 ∨ */
+  .submenu-arrow {
+    width: 8px;
+    height: 8px;
+    border-right: 1.5px solid #777777;
+    border-bottom: 1.5px solid #777777;
+    transform: rotate(45deg);
+    transition: transform 0.25s ease;
+  }
+
+  /* ==========================================
+     二級子選單樣式
+     ========================================== */
+  .mobile-submenu {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    background-color: #ffffff;
+    display: none;
+    /* 預設收合 */
+  }
+
+  /* 展開狀態 */
+  .mobile-menu-item.open .mobile-submenu {
+    display: block;
+  }
+
+  /* 子選單單項：加深左側縮排與淡灰色底線 */
+  .mobile-submenu li {
+    border-top: 1px solid #f2f2f2;
+  }
+
+  .mobile-submenu li a {
+    display: block;
+    padding: 11px 20px 11px 32px;
+    /* 左側縮排 32px */
+    color: #555555;
+    text-decoration: none;
+    font-size: 13.5px;
+    font-family: "Microsoft JhengHei", "PingFang TC", sans-serif;
+  }
+
+  .mobile-submenu li a:hover {
+    color: #ba8833;
+    background-color: #fafafa;
+  }
+}
+
+@media screen and (max-width: 650px) {
+
+  .site-header {
+    flex-wrap: wrap;
+    min-height: 0;
+  }
+
+  /* 1. Logo 區域寬度佔滿 100%，強迫漢堡按鈕換行落到下方 */
+  .logo-area {
+    width: 100%;
+    flex: 0 0 100%;
+    max-width: 100%;
+    margin-bottom: 0;
+  }
+
+  /* 2. Logo 高度切換至 55px（對齊原版 55.55px） */
+  .site-logo {
+    height: 77px;
+    /* 換行瞬間不縮水，維持原版大氣尺寸 */
+    width: auto;
+    /* 自動依 77px 高度展開長寬比 */
+    max-width: 100%;
+  }
+
+  /* 3. 換行後按鈕靠右對齊，完美落於 Logo 的右下方，右側維持 30px 距離 */
+  .mobile-menu-btn {
+    margin-top: 0;
+    margin-left: auto;
+  }
+}
+
+/* ╔══════════════════════════════════════════════════════╗
+   ║ 2. 首頁背景影片（Hero）
+   ╚══════════════════════════════════════════════════════╝ */
+
+/* ====================================
+   全版影片展示區
+   ==================================== */
+/* ==========================================
+   1. 首頁背景影片區塊
+   ========================================== */
+
+.hero-video-container {
+  position: relative;
+  width: 100%;
+  /* 寬度隨網頁變動 */
+  height: 35.25vw;
+  /* 關鍵：完美維持 16:9 比例！(當寬度 100vw 時，高度自動等於 56.25vw) */
+  max-height: 80vh;
+  /* 限制在大螢幕時最高不超過視窗的 80%，避免太高 */
+  min-height: 300px;
+  /* 手機小螢幕時的最低高度保護 */
+  background-color: #000;
+  overflow: hidden;
+  /* 關鍵：把超出容器的畫面切掉，保持乾淨 */
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  cursor: pointer;
+  /* 滑鼠移到背景影片上變成手指，提示「這裡可以點」 */
+}
+
+/* 2. YouTube iframe 專用滿版縮放技巧（取代 object-fit） */
+.hero-video-container iframe {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+
+  width: 100vw;
+  height: 56.25vw;
+  min-height: 100%;
+  min-width: 177.77vh;
+  pointer-events: none;
+  /* 讓滑鼠點擊穿透，確保上層按鈕可點 */
+  border: none;
+}
+
+/* 中央控制按鈕 */
+.video-control-btn {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.45);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  backdrop-filter: blur(4px);
+  cursor: pointer;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 10;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.35s ease, transform 0.25s ease, background 0.25s ease;
+}
+
+.hero-video-container:hover .video-control-btn,
+.video-control-btn.is-paused,
+.video-control-btn:focus-visible {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.video-control-btn:hover {
+  transform: translate(-50%, -50%) scale(1.1);
+  background: rgba(0, 0, 0, 0.75);
+}
+
+/* 【今日新增】手機、平板沒有 hover，播放按鈕改成一直顯示，否則使用者看不到 */
+@media (hover: none) {
+  .video-control-btn {
+    opacity: 1;
+    pointer-events: auto;
+  }
+}
+
+/* ╔══════════════════════════════════════════════════════╗
+   ║ 3. 簡介文字 + 兩側星星
+   ╚══════════════════════════════════════════════════════╝ */
+
+/*星星*/
+.content-section {
+  position: relative;
+  width: 100%;
+  margin: 0 auto;
+  padding: 60px 0 0 0;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+
+.content-inner {
+  max-width: 820px;
+  margin: 0 auto;
+  padding: 0 30px;
+  position: relative;
+  z-index: 2;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+    "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", sans-serif;
+}
+
+.content-section h1 {
+  font-family: inherit;
+  font-size: 26px;
+  /* 原版字級約 26px，不過大 */
+  font-weight: 400;
+  /* 細緻字重，避免過粗 */
+  letter-spacing: 2px;
+  color: #222222;
+  text-align: center;
+  margin-bottom: 30px;
+}
+
+/* 內文段落：縮小字級、緊縮行高與段落間隙 */
+.content-section p {
+  font-family: inherit;
+  font-size: 13.5px;
+  /* 關鍵：從 15px 縮小至 13.5px，精緻感提升 */
+  line-height: 1.85;
+  /* 關鍵：行高由 2.2 緊縮為 1.85 */
+  letter-spacing: 0.3px;
+  color: #383838;
+  /* 原版深灰文字 */
+  margin-bottom: 16px;
+  /* 關鍵：段落間距由 24px 縮減為 16px */
+  text-align: left;
+}
+
+.sparkles-container {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 68px;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.sparkles-left {
+  left: 10px;
+}
+
+.sparkles-right {
+  right: 10px;
+}
+
+/* 2. 星星核心定位元件 */
+.star-item {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* 常駐微光點 (Dot) */
+.star-item::before {
+  content: '';
+  position: absolute;
+  border-radius: 42% 50% 38% 46%;
+  /*圓點*/
+  background-color: #ffffff;
+  box-shadow: 0 0 2px rgba(255, 255, 255, 0.85);
+}
+
+/* 綻放八角結晶芒星 (Starburst) */
+.star-item::after {
+  content: '';
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: contain;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath fill='none' stroke='%23ffffff' stroke-width='4.2' stroke-linecap='round' d='M49 48 L48 18 M51 49 L71 28 M52 50 L81 51 M51 52 L62 79 M48 52 L40 80 M48 50 L23 58 M48 49 L26 32 M52 51 L73 63 M49 48 L38 26'/%3E%3Cpath fill='%23ffffff' d='M43 44 C47 39 56 41 58 48 C60 55 54 60 47 59 C41 58 39 50 43 44 Z'/%3E%3C/svg%3E");
+  animation: starBloom 5.2s infinite cubic-bezier(0.25, 1, 0.5, 1);
+}
+
+/* 4. 各尺寸不規則微調 */
+.star-item.lg {
+  width: 44px;
+  height: 44px;
+}
+
+/* 稍微加寬，容納奔放的刺 */
+.star-item.lg::before {
+  width: 5px;
+  height: 5px;
+}
+
+.star-item.md {
+  width: 28px;
+  height: 28px;
+}
+
+.star-item.md::before {
+  width: 3.5px;
+  height: 3.5px;
+}
+
+.star-item.sm {
+  width: 18px;
+  height: 18px;
+}
+
+.star-item.sm::before {
+  width: 2.2px;
+  height: 2.2px;
+}
+
+/* 純小星屑（只有手繪點，不長刺） */
+.star-item.dot {
+  width: 7px;
+  height: 7px;
+}
+
+.star-item.dot::before {
+  width: 4.5px;
+  height: 4px;
+  border-radius: 35% 55% 42% 48%;
+}
+
+.star-item.dot::after {
+  display: none;
+}
+
+/* 純光點不綻放大芒星 */
+
+/* 同步呼吸綻放動畫（對齊影片節奏） */
+@keyframes starBloom {
+
+  0%,
+  12% {
+    transform: scale(0);
+    opacity: 0;
+  }
+
+  19% {
+    transform: scale(1.08);
+    opacity: 1;
+  }
+
+  23%,
+  80% {
+    transform: scale(1);
+    opacity: 1;
+  }
+
+  88%,
+  100% {
+    transform: scale(0);
+    opacity: 0;
+  }
+}
+
+/* ========================================================
+   3. 高密度垂直座標（橫向鎖定在 4px ~ 42px，縱向間距縮小至 4.5%~5%）
+   ======================================================== */
+.sparkles-left .star-item:nth-child(1) {
+  top: 1%;
+  left: 8px;
+}
+
+.sparkles-left .star-item:nth-child(2) {
+  top: 6%;
+  left: 36px;
+}
+
+.sparkles-left .star-item:nth-child(3) {
+  top: 11%;
+  left: 16px;
+}
+
+.sparkles-left .star-item:nth-child(4) {
+  top: 16%;
+  left: 40px;
+}
+
+.sparkles-left .star-item:nth-child(5) {
+  top: 21%;
+  left: 6px;
+}
+
+.sparkles-left .star-item:nth-child(6) {
+  top: 26%;
+  left: 32px;
+}
+
+.sparkles-left .star-item:nth-child(7) {
+  top: 31%;
+  left: 18px;
+}
+
+.sparkles-left .star-item:nth-child(8) {
+  top: 36%;
+  left: 42px;
+}
+
+.sparkles-left .star-item:nth-child(9) {
+  top: 41%;
+  left: 10px;
+}
+
+.sparkles-left .star-item:nth-child(10) {
+  top: 46%;
+  left: 34px;
+}
+
+.sparkles-left .star-item:nth-child(11) {
+  top: 51%;
+  left: 4px;
+}
+
+.sparkles-left .star-item:nth-child(12) {
+  top: 56%;
+  left: 38px;
+}
+
+.sparkles-left .star-item:nth-child(13) {
+  top: 61%;
+  left: 16px;
+}
+
+.sparkles-left .star-item:nth-child(14) {
+  top: 66%;
+  left: 40px;
+}
+
+.sparkles-left .star-item:nth-child(15) {
+  top: 71%;
+  left: 8px;
+}
+
+.sparkles-left .star-item:nth-child(16) {
+  top: 76%;
+  left: 32px;
+}
+
+.sparkles-left .star-item:nth-child(17) {
+  top: 81%;
+  left: 20px;
+}
+
+.sparkles-left .star-item:nth-child(18) {
+  top: 86%;
+  left: 42px;
+}
+
+.sparkles-left .star-item:nth-child(19) {
+  top: 91%;
+  left: 12px;
+}
+
+.sparkles-left .star-item:nth-child(20) {
+  top: 96%;
+  left: 30px;
+}
+
+.sparkles-right .star-item:nth-child(1) {
+  top: 2%;
+  right: 32px;
+}
+
+.sparkles-right .star-item:nth-child(2) {
+  top: 7%;
+  right: 8px;
+}
+
+.sparkles-right .star-item:nth-child(3) {
+  top: 12%;
+  right: 40px;
+}
+
+.sparkles-right .star-item:nth-child(4) {
+  top: 17%;
+  right: 18px;
+}
+
+.sparkles-right .star-item:nth-child(5) {
+  top: 22%;
+  right: 36px;
+}
+
+.sparkles-right .star-item:nth-child(6) {
+  top: 27%;
+  right: 6px;
+}
+
+.sparkles-right .star-item:nth-child(7) {
+  top: 32%;
+  right: 38px;
+}
+
+.sparkles-right .star-item:nth-child(8) {
+  top: 37%;
+  right: 14px;
+}
+
+.sparkles-right .star-item:nth-child(9) {
+  top: 42%;
+  right: 42px;
+}
+
+.sparkles-right .star-item:nth-child(10) {
+  top: 47%;
+  right: 10px;
+}
+
+.sparkles-right .star-item:nth-child(11) {
+  top: 52%;
+  right: 34px;
+}
+
+.sparkles-right .star-item:nth-child(12) {
+  top: 57%;
+  right: 4px;
+}
+
+.sparkles-right .star-item:nth-child(13) {
+  top: 62%;
+  right: 38px;
+}
+
+.sparkles-right .star-item:nth-child(14) {
+  top: 67%;
+  right: 16px;
+}
+
+.sparkles-right .star-item:nth-child(15) {
+  top: 72%;
+  right: 40px;
+}
+
+.sparkles-right .star-item:nth-child(16) {
+  top: 77%;
+  right: 8px;
+}
+
+.sparkles-right .star-item:nth-child(17) {
+  top: 82%;
+  right: 36px;
+}
+
+.sparkles-right .star-item:nth-child(18) {
+  top: 87%;
+  right: 14px;
+}
+
+.sparkles-right .star-item:nth-child(19) {
+  top: 92%;
+  right: 42px;
+}
+
+.sparkles-right .star-item:nth-child(20) {
+  top: 97%;
+  right: 20px;
+}
+
+@media screen and (max-width: 800px) {
+  .sparkles-container {
+    display: none;
+  }
+}
+
+/* ╔══════════════════════════════════════════════════════╗
+   ║ 4. 最新旅遊（珊瑚紅區塊：標題、行程卡片、查看更多按鈕）
+   ╚══════════════════════════════════════════════════════╝ */
+
+#topDeco01 {
+  display: block;
+  width: 100%;
+}
+
+.box {
+  margin-top: 0;
+  position: relative;
+  display: grid;
+  box-sizing: border-box;
+  padding: 5%;
+  gap: 2rem;
+  color: white;
+  border: none;
+  height: auto;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  background-color: rgb(243, 119, 105);
+  text-align: center;
+}
+
+/* 「最新旅遊」標題區：橫跨整排網格、置中，浮在卡片之上 */
+.box .travelbox {
+  grid-column: 1 / -1;
+  position: relative;
+  z-index: 10;
+}
+
+/* ---------- 行程卡片 ---------- */
+.tour-card {
+  display: flex;
+  flex-direction: column;
+  background-color: #ffffff;
+  text-align: center;
+}
+
+/* 圖片區：統一 4:3 比例並裁切，每張卡片高度才會一致 */
+.tour-card-image {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  aspect-ratio: 4 / 3;
+}
+
+.tour-card-image img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* 滑過圖片時，遮罩圖從左向右滑滿整張圖片（寬度 0 → 100%） */
+.tour-card-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 100%;
+  background-image: url('images/tours/hover-overlay.jpeg');
+  background-size: cover;
+  background-position: center;
+  opacity: 0.6;
+  transition: width 0.5s ease-in-out;
+}
+
+.tour-card-image:hover .tour-card-overlay {
+  width: 100%;
+}
+
+/* 文字區：國家 / 行程名 / 天數 */
+.tour-card-text {
+  flex: 1;
+  /* 讓同一排的卡片文字區等高 */
+  padding: 12px 10px 16px;
+  background-color: #ffffff;
+}
+
+.tour-card-text p {
+  margin: 0;
+  line-height: 1.7;
+}
+
+.tour-country,
+.tour-title {
+  color: chocolate;
+  font-weight: 700;
+}
+
+.tour-days {
+  color: #ff0000;
+  font-style: italic;
+}
+
+/* ---------- 「查看所有旅行日程」按鈕外層 ---------- */
+.tour-more {
+  grid-column: 1 / -1;
+  text-align: center;
+  margin-top: 1rem;
+}
+
+/* ---------- 金色按鈕（多處共用） ---------- */
+.btn-gold {
+  display: inline-block;
+  padding: 0.5rem 1.5rem;
+  font-size: 1rem;
+  color: #ffffff;
+  background-color: rgb(146, 118, 25);
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.btn-gold:hover {
+  background-color: rgb(122, 99, 23);
+}
+
+/* 較大的按鈕（客製化橫幅用） */
+.btn-gold-lg {
+  padding: 0.8rem 1.8rem;
+}
+
+/* ╔══════════════════════════════════════════════════════╗
+   ║ 5. 關於我們橫幅
+   ╚══════════════════════════════════════════════════════╝ */
+
+/* ---------- 關於我們橫幅 ---------- */
+/* 【今日修改】改成與參考網站完全相同的做法：
+   外層白底 flex 容器，圖片維持「原始大小」（1367px）靠左顯示、不拉滿；
+   視窗比圖片窄時才會等比縮小（max-width: 100%）。 */
+.about-banner {
+  width: 100%;
+  background-color: #ffffff;
+  display: flex;
+  overflow: hidden;
+}
+
+.about-banner img {
+  display: block;
+  max-width: 100%;
+  margin-top: 150px;
+  /* 與上方珊瑚紅區塊之間的白色留白（參考網站為 150px） */
+  transition: opacity 0.7s;
+}
+
+.about-banner img:hover {
+  opacity: 0.5;
+}
+
+/* ╔══════════════════════════════════════════════════════╗
+   ║ 6. 頁面底部（米色區）：客製化橫幅 + 頁尾
+   ╚══════════════════════════════════════════════════════╝ */
+
+/* ---------- 頁面底部（米色底） ---------- */
+/* 【今日修改】padding-bottom 由 20px 改為 10%（與參考網站相同，頁尾下方留較多米色空間）；
+   字型與行高也改成參考網站的預設黑體 */
+.site-bottom {
+  background-color: rgb(213, 206, 176);
+  padding-bottom: 10%;
+  font-family: "Microsoft YaHei", "Microsoft JhengHei", sans-serif;
+  line-height: normal;
+}
+
+/* 客製化行程橫幅 */
+/* 【今日修改】改成與參考網站完全相同：背景圖維持原始大小、從左上開始並重複鋪排
+   （原本用 background-size: cover），上下留白用百分比，文字顏色為半透明白 */
+.custom-section {
+  background-image: url('images/custom-bg.jpg');
+  background-repeat: repeat;
+  padding-top: 6%;
+  padding-bottom: 5%;
+  margin-bottom: 5%;
+  text-align: center;
+  color: #ffffffc4;
+  line-height: normal;
+  /* 【今日修改】整個橫幅的行高改為 normal，讓標題後面的兩個 <br> 空行高度與參考網站一致 */
+}
+
+/* 【今日修改】標題維持預設 16px 粗體、行高沿用 body 的 1.6；
+   下方空出兩行高度（對應參考網站的兩個 <br>），原本是 1.1rem / 行高 1.9 */
+.custom-section h4 {
+  font-family: "Microsoft YaHei", "Microsoft JhengHei", sans-serif;
+  /* 【今日修改】參考網站此處是瀏覽器預設黑體粗字，不是 body 的襯線體 */
+  font-size: 1em;
+  line-height: normal;
+  /* 【今日修改】行高改為 normal（參考網站行距較緊），原本為 1.6 */
+}
+
+/* 【今日新增】客製化橫幅專用按鈕：尺寸、顏色與參考網站的按鈕相同
+   （padding 1% 會隨視窗寬度變化；字體為瀏覽器按鈕預設的 13.333px） */
+.btn-custom {
+  display: inline-block;
+  padding: 1%;
+  font: 13.3333px/1.15 Arial, sans-serif;
+  color: #ffffff;
+  background-color: rgb(146, 118, 25);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.btn-custom:hover {
+  background-color: rgb(122, 99, 23);
+}
+
+/* 【今日修改】愛心左右各留 10px（原本只有右側），對應參考網站 span 的 padding: 10px */
+.btn-heart {
+  padding: 0 10px;
+}
+
+/* ---------- 頁尾 ----------
+   【今日修改】整段改成與參考網站相同的規則：
+   圖示高度 8vh、Logo 佔 25% 寬、三欄用 flex 排列並可換行 */
+.site-footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 4em;
+  padding: 2em 5%;
+}
+
+/* 社群欄、Line 欄：最小寬度 250px，可放大 */
+.site-footer>* {
+  flex: 1 1 250px;
+}
+
+/* Logo：固定佔頁尾寬度的 25%（要放在 .site-footer>* 後面才會蓋過它） */
+.site-footer>.footer-logo {
+  flex: 0 0 25%;
+  width: 40%;
+  /* 【今日修改】width 由 auto 改為 40%（參考網站的 inline style）。
+     flex 項目的最小寬度會受它限制，所以 Logo 實際寬度約為頁尾寬度的 40%，
+     而不是圖片原始大小 */
+  height: auto;
+  display: inline-block;
+}
+
+/* 社群欄：內容置中 */
+.footer-social {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+/* Line 欄：內容靠左 */
+.footer-line {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: left;
+}
+
+.footer-block {
+  display: block;
+}
+
+/* 臉書與 Instagram 圖示：高度為視窗高度的 8%（vh），寬度自動 */
+.footer-icon {
+  height: 8vh;
+  width: auto;
+}
+
+.footer-contact-text {
+  color: grey;
+}
+
+.footer-contact-text h4 {
+  font-size: 1em;
+  /* h4 預設 16px 粗體 */
+}
+
+/* Line 圖示：維持原始大小 */
+.footer-line img {
+  max-width: none;
+}
+
+/* Email / Line 文字：灰色，連結紅色、滑過變白、無底線 */
+.footer-contact {
+  color: gray;
+}
+
+.footer-contact a {
+  color: #ff0000;
+  text-decoration: none;
+}
+
+.footer-contact a:hover {
+  color: #ffffff;
+}
+
+/* 頁尾圖示滑過變半透明 */
+.footer-social img,
+.footer-line img {
+  transition: opacity 0.7s;
+}
+
+.footer-social img:hover,
+.footer-line img:hover {
+  opacity: 0.5;
+}
+
+/* ╔══════════════════════════════════════════════════════╗
+   ║ 7. 版權文字（最底部白邊）
+   ╚══════════════════════════════════════════════════════╝ */
+
+/* 【今日修改】版權文字：移到米色區塊外面，底色為白色，形成最底部的白邊。
+   文字淺灰 12px、行高 40px，上方留 20px 白色空間（用 padding 而不用 margin，
+   這樣 20px 也會是白色，不會露出 body 的底色） */
+.copyright {
+  padding-top: 20px;
+  background-color: #ffffff;
+  text-align: center;
+  line-height: 40px;
+  font-size: 12px;
+  color: rgb(212, 212, 212);
+  font-family: "Microsoft YaHei", "Microsoft JhengHei", sans-serif;
+}
+
+/* ╔══════════════════════════════════════════════════════╗
+   ║ 8. 影片彈出燈箱（HTML 在檔案最後面；fixed 定位，不影響版面）
+   ╚══════════════════════════════════════════════════════╝ */
+
+/* ==========================================
+   2. 影片彈出燈箱 (Modal) 區塊 - 整合修正版
+   ========================================== */
+
+/* 最外層遮罩：固定全螢幕、半透明白底、支援淡入淡出 */
+.video-modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background-color: rgba(255, 255, 255, 0.85);
+  /* 左右兩側半透明白底，透出後方網頁 */
+  backdrop-filter: blur(8px);
+  z-index: 9999;
+
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  /* 上方留出空間給控制按鈕；卡片用 margin:auto 置中，內容過高時也不會被切掉標題 */
+  box-sizing: border-box;
+  padding: 64px 0 24px;
+  overflow-y: auto;
+
+  opacity: 0;
+  pointer-events: none;
+  /*防止被點擊*/
+  transition: opacity 0.35s ease;
+}
+
+/* 當加上 .active 或 .show 時顯示燈箱 */
+.video-modal-overlay.active,
+.video-modal-overlay.show {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* 中間那一格：獨立出來的黑色影片卡片外框 */
+.modal-container {
+  /* 寬度同時受「螢幕寬」與「螢幕高」限制，確保標題列 + 16:9 影片整塊放得進視窗 */
+  width: min(84vw, 1280px, calc((100vh - 64px - 24px - 64px) * 16 / 9));
+  margin: auto;
+  flex-shrink: 0;
+  background-color: #000;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.45);
+  position: relative;
+}
+
+/* 影片盒頂部黑底標題區 */
+.modal-top-bar {
+  display: flex;
+  justify-content: space-between;
+  /*子元素貼齊最左邊*/
+  align-items: center;
+  padding: 14px 20px;
+  background-color: #000000;
+  color: #ffffff;
+}
+
+.modal-title-area {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.modal-brand-badge img {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background-color: #fff;
+  object-fit: contain;
+}
+
+.modal-title-text {
+  display: flex;
+  flex-direction: column;
+}
+
+.modal-main-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: #ffffff;
+}
+
+.modal-sub-title {
+  font-size: 11px;
+  color: #cccccc;
+}
+
+/* 影片盒左側控制區與標題區排版 */
+.modal-top-left-group {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+/* 左上角控制按鈕 (✕ ◻ ❚❚) */
+.modal-top-controls {
+  position: fixed;
+  top: 16px;
+  left: 24px;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.modal-bar-icon-btn {
+  color: #222222;
+  background: transparent;
+  border: none;
+  border-radius: 6px;
+  padding: 8px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.modal-bar-icon-btn:hover {
+  background-color: rgba(0, 0, 0, 0.08);
+}
+
+/* 白色毛玻璃背景上用深色圖示（svg 各自用 stroke / fill 屬性，不要統一覆蓋） */
+.modal-bar-icon-btn svg {
+  color: #222222;
+}
+
+/* 全螢幕時取消寬度限制，讓影片填滿 */
+.modal-container:fullscreen {
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.modal-container:fullscreen .modal-video-wrapper {
+  flex: 1;
+  aspect-ratio: auto;
+}
+
+/* 讓 YouTube iframe 維持 16:9 並撐滿中間這格 */
+.modal-video-wrapper {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background-color: #000;
+}
+
+.modal-video-wrapper iframe {
+  width: 100%;
+  height: 100%;
+  display: block;
+  border: none;
+}
