@@ -212,9 +212,9 @@ document.addEventListener('DOMContentLoaded', () => {
       const cmd = isModalVideoPlaying ? 'playVideo' : 'pauseVideo';
       if (youtubeIframe && youtubeIframe.contentWindow) {
         youtubeIframe.contentWindow.postMessage(JSON.stringify({
-          event: 'command',
-          func: cmd,
-          args: ''
+          event: 'command',//告訴 YouTube 播放器：這是一個「下指令」的訊息，不是別的事件。
+          func: cmd,// 要呼叫播放器的哪個函式：playVideo（播放）或 pauseVideo（暫停）
+          args: '' // 傳給該函式的參數。播放和暫停不需要參數，所以是空的。
         }), '*');
       }
       updateModalPlayIcon(isModalVideoPlaying);

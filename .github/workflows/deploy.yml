@@ -1,0 +1,46 @@
+name: Frontend CI/CD Pipeline
+
+# 1. 觸發條件：只要 main 分支有新的 push 動作，就自動啟動這條流水線
+on:
+  push:
+    branches: [ "main" ]
+
+# 2. 授權設定：允許這支自動化腳本讀取程式碼，並寫入部署到 GitHub Pages
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+jobs:
+  # 【階段一：CI 持續整合】自動檢查程式碼品質
+  ci-check:
+    runs-on: ubuntu-latest # 向 GitHub 借一台乾淨的 Linux 雲端虛擬機
+    steps:
+      - name: 下載最新程式碼
+        uses: actions/checkout@v4
+
+      - name: 執行 HTML 語法檢查 (HTMLHint)
+        run: npx --yes htmlhint index.html
+
+  # 【階段二：CD 持續部署】只有上面 ci-check 綠燈通過，才會執行這一段
+  cd-deploy:
+    needs: ci-check # 關鍵依賴：必須等 ci-check 成功才能跑，紅燈就直接擋下！
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: 下載最新程式碼
+        uses: actions/checkout@v4
+
+      - name: 設定 GitHub Pages 環境
+        uses: actions/configure-pages@v5
+
+      - name: 打包整個網站資料夾
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: '.'
+
+      - name: 自動部署上線
+        id: deployment
+        uses: actions/deploy-pages@v4
